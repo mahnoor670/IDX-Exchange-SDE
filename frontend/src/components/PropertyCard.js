@@ -1,14 +1,16 @@
+import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
 import PropertyImageCarousel from "./PropertyImageCarousel";
 
 
-// WEEK 5 + 8 + 9
+// WEEK 5 + 8 + 9 + 10
 // Makes one house card for the listings page.
 // Shows the photo, price, address, city, and beds/baths/sqft,
 // and skips anything that's missing so nothing breaks.
 // WEEK 8: clicking the card opens that house's own page,
 // and the photo part has arrows to flip through all the photos.
 // WEEK 9: a heart button saves the house to your favorites.
+// WEEK 10: PropTypes at the bottom list what info this card expects.
 
 
 // returns true if a value is actually there (not null, undefined, or empty)
@@ -17,11 +19,12 @@ function hasValue(value) {
 }
 
 
-// Makes the price look nice with a $ and commas., if there's no real price, shows "Price not listed" instead.
+// Makes the price look nice with a $ and commas.
+// If there's no real price, shows "Price not listed" instead.
 function formatPrice(price) {
   const num = Number(price);
   if (!hasValue(price) || isNaN(num) || num <= 0) {
-    return "Price not listed ";
+    return "Price not listed";
   }
   return "$" + num.toLocaleString("en-US");
 }
@@ -39,7 +42,7 @@ function pluralize(count, word) {
 // One house card that shows the photos, price, address, city, and stats
 // WEEK 9: isFavorite = if this house is saved
 //         onToggleFavorite = what to call when the heart is clicked
-function PropertyCard({ property, isFavorite, onToggleFavorite }) {
+function PropertyCard({ property, isFavorite = false, onToggleFavorite }) {
 
   // WEEK 8: lets this card send you to a different page
   const navigate = useNavigate();
@@ -68,7 +71,7 @@ function PropertyCard({ property, isFavorite, onToggleFavorite }) {
     location = location + property.L_State;
   }
 
-  //Builds the beds, baths, and sqft line, never prints "null beds" or missing info
+  // Builds the beds, baths, and sqft line, never prints "null beds" or missing info
   const stats = [];
   if (hasValue(property.L_Keyword2)) {
     stats.push(pluralize(Number(property.L_Keyword2), "bed"));
@@ -101,7 +104,7 @@ function PropertyCard({ property, isFavorite, onToggleFavorite }) {
 
   return (
     <div className="property-card" onClick={handleClick}>
-      {/* WEEK 9: the heart in the top right corner */}
+      {/* WEEK 9: the heart in the top left corner */}
       {heartButton}
 
       {/* WEEK 8: photos with arrows */}
@@ -118,5 +121,32 @@ function PropertyCard({ property, isFavorite, onToggleFavorite }) {
     </div>
   );
 }
+
+
+// WEEK 10: PropTypes
+// Lists what info this card expects and what kind each one is.
+// If a page sends the wrong kind (like text instead of a function),
+// React shows a warning in the console so the mistake is easy to find.
+PropertyCard.propTypes = {
+  // the house itself, it has to be there
+  property: PropTypes.shape({
+    // the ID can come back as a number or text
+    L_ListingID: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    L_Address: PropTypes.string,
+    L_City: PropTypes.string,
+    L_State: PropTypes.string,
+    L_SystemPrice: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    L_Keyword2: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    LM_Dec_3: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    LM_Int2_3: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    L_Photos: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
+  }).isRequired,
+
+  // true or false, if the house is saved (starts as false)
+  isFavorite: PropTypes.bool,
+
+  // the function to call when the heart is clicked (optional)
+  onToggleFavorite: PropTypes.func,
+};
 
 export default PropertyCard;
