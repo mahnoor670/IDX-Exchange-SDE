@@ -2,12 +2,13 @@ import { useNavigate } from "react-router-dom";
 import PropertyImageCarousel from "./PropertyImageCarousel";
 
 
-// WEEK 5 + 8
+// WEEK 5 + 8 + 9
 // Makes one house card for the listings page.
 // Shows the photo, price, address, city, and beds/baths/sqft,
 // and skips anything that's missing so nothing breaks.
 // WEEK 8: clicking the card opens that house's own page,
 // and the photo part has arrows to flip through all the photos.
+// WEEK 9: a heart button saves the house to your favorites.
 
 
 // returns true if a value is actually there (not null, undefined, or empty)
@@ -36,7 +37,9 @@ function pluralize(count, word) {
 
 
 // One house card that shows the photos, price, address, city, and stats
-function PropertyCard({ property }) {
+// WEEK 9: isFavorite = if this house is saved
+//         onToggleFavorite = what to call when the heart is clicked
+function PropertyCard({ property, isFavorite, onToggleFavorite }) {
 
   // WEEK 8: lets this card send you to a different page
   const navigate = useNavigate();
@@ -44,6 +47,13 @@ function PropertyCard({ property }) {
   // WEEK 8: when the card is clicked, go to this house's page
   function handleClick() {
     navigate("/property/" + property.L_ListingID);
+  }
+
+  // WEEK 9: when the heart is clicked, save or unsave the house
+  function handleHeartClick(event) {
+    // stops the click here so it doesn't also open the house's page
+    event.stopPropagation();
+    onToggleFavorite();
   }
 
   // Builds the city and state line, skipping anything missing
@@ -70,8 +80,30 @@ function PropertyCard({ property }) {
     stats.push(Number(property.LM_Int2_3).toLocaleString("en-US") + " sqft");
   }
 
+  // WEEK 9: picks a filled or empty heart
+  // if statement that checks if the house is saved
+  let heart = "\u2661"; // empty heart
+  let heartClass = "favorite-btn";
+  if (isFavorite) {
+    heart = "\u2665"; // filled heart
+    heartClass = "favorite-btn favorite-btn-active";
+  }
+
+  // WEEK 9: only show the heart if the page gave us a way to save
+  let heartButton = null;
+  if (onToggleFavorite) {
+    heartButton = (
+      <button className={heartClass} onClick={handleHeartClick}>
+        {heart}
+      </button>
+    );
+  }
+
   return (
     <div className="property-card" onClick={handleClick}>
+      {/* WEEK 9: the heart in the top right corner */}
+      {heartButton}
+
       {/* WEEK 8: photos with arrows */}
       <PropertyImageCarousel photos={property.L_Photos} address={property.L_Address} />
 

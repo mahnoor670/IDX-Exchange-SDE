@@ -29,6 +29,7 @@
 /* ---------- One card ---------- */
 
 .property-card {
+  position: relative;
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
@@ -438,4 +439,110 @@
 
 .property-map-directions:hover {
   background: #1d4ed8;
+}
+
+/* WEEK 9: favorites */
+
+/* title on the left, favorites link on the right */
+.listings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.favorites-link {
+  padding: 8px 16px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.favorites-link:hover {
+  background: #fecaca;
+}
+
+/* the heart button in the top left corner of each card */
+.favorite-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #6b7280;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.favorite-btn:hover {
+  transform: scale(1.1);
+}
+
+/* filled red heart when the house is saved */
+.favorite-btn-active {
+  color: #dc2626;
+}
+
+/* WEEK 9: error boundary (the "Something went wrong" screen) */
+.error-boundary {
+  max-width: 600px;
+  margin: 80px auto;
+  padding: 32px;
+  text-align: center;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  border-radius: 12px;
+}
+
+.error-boundary h1 {
+  color: #b91c1c;
+  margin-top: 0;
+}
+
+.error-boundary-details {
+  font-family: monospace;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.error-boundary-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.error-boundary-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.error-boundary-btn:hover {
+  background: #1d4ed8;
+}
+
+.error-boundary-btn-light {
+  background: white;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+}
+
+.error-boundary-btn-light:hover {
+  background: #f3f4f6;
 }

@@ -1,10 +1,8 @@
-// WEEK 7
-// The page buttons under the grid: Previous, 1 2 3, Next.
+// WEEK 7: The page buttons under the grid
 // When you click one, it tells ListingsPage which page you picked.
 
 // Function getPageNumbers
 // Picks which page numbers to show, using "..." when there are too many.
-// Example: on page 10 of 24, it shows 1 ... 9 10 11 ... 24
 export function getPageNumbers(currentPage, totalPages) {
   // if statement that checks if there are 7 pages or less
   // if so, just list every page number
@@ -49,8 +47,7 @@ export function getPageNumbers(currentPage, totalPages) {
   ];
 }
 
-// Function Pagination
-// Shows the Previous button, the page numbers, and the Next button.
+// Function Pagination, Shows the Previous button, the page numbers, and the Next button.
 // ListingsPage gives it: the page you're on, how many pages total,
 // and onPageChange (what to call when a button is clicked)
 function Pagination({ currentPage, totalPages, onPageChange }) {

@@ -5,10 +5,9 @@ import { useState, useEffect, useRef } from "react";
 // and opens a full screen view (lightbox) when you click the big photo.
 
 
-// FUNCTION: getAllPhotos
-// L_Photos comes from the database as text that looks like a list.
-// This turns it into a real list of photo links.
-// If something's wrong with it, we just get an empty list so nothing breaks.
+// Function getAllPhotos
+// turns L_Photos into a real list of photo links
+// If something's wrong=  get an empty list so nothing breaks
 export function getAllPhotos(rawPhotos) {
   // if statement that checks if there are no photos at all
   if (!rawPhotos) {
@@ -32,12 +31,12 @@ export function getAllPhotos(rawPhotos) {
     return [];
   }
 
-  // only keep real links, skip anything empty
+  // only keep real links,, skip anything empty
   return photos.filter((p) => typeof p === "string" && p !== "");
 }
 
 
-// FUNCTION: PropertyImageGallery
+// Function PropertyImageGallery
 // The detail page gives it the house's photos and address
 function PropertyImageGallery({ photos, address }) {
   const photoList = getAllPhotos(photos);
@@ -51,7 +50,7 @@ function PropertyImageGallery({ photos, address }) {
   // a way to grab the lightbox box so we can put the keyboard focus on it
   const lightboxRef = useRef(null);
 
-  // DEBUG CHALLENGE: when the lightbox opens, put the keyboard focus on it.
+  // debug: when the lightbox opens, put the keyboard focus on it.
   // A div can only hear key presses (like Escape) if it has focus.
   useEffect(() => {
     if (lightboxOpen && lightboxRef.current) {

@@ -1,18 +1,20 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { fetchProperties } from "../api/client";
 import PropertyCard from "../components/PropertyCard";
 import PropertyFilters from "../components/PropertyFilters";
-//WEEK 7!
 import Pagination from "../components/Pagination";
 
-// WEEK 5 + 6 + 7: Main listings page
+// WEEK 5 + 6 + 7 + 9: Main listings page
 // Shows the search bar, gets matching houses from the backend,
 // shows each house as a card, and the page buttons at the bottom
+// WEEK 9: also shows a link to your favorites with the count
 
 // WEEK 7: how many houses show on each page
 const ITEMS_PER_PAGE = 20;
 
-function ListingsPage() {
+// WEEK 9: favorites comes from App.js (the useFavorites hook)
+function ListingsPage({ favorites }) {
 
   // What the page remembers: the houses, how many there are, if it's loading, and any error
   const [properties, setProperties] = useState([]);
@@ -128,7 +130,12 @@ function ListingsPage() {
         </p>
         <div className="listings-grid">
           {properties.map((p) => (
-            <PropertyCard key={p.L_ListingID} property={p} />
+            <PropertyCard
+              key={p.L_ListingID}
+              property={p}
+              isFavorite={favorites.isFavorite(p.L_ListingID)}
+              onToggleFavorite={() => favorites.toggleFavorite(p)}
+            />
           ))}
         </div>
         <Pagination
@@ -143,7 +150,13 @@ function ListingsPage() {
   // The title and form always show, only the results part changes
   return (
     <div className="listings-page">
-      <h1>IDX Listings</h1>
+      {/* WEEK 9: title on the left, favorites link on the right */}
+      <div className="listings-header">
+        <h1>IDX Listings</h1>
+        <Link to="/favorites" className="favorites-link">
+          {"\u2665"} Favorites ({favorites.count})
+        </Link>
+      </div>
       <PropertyFilters onSearch={handleSearch} onClear={handleClear} />
       {renderResults()}
     </div>

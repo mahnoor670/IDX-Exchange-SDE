@@ -5,16 +5,16 @@ import PropertyImageGallery from "../components/PropertyImageGallery";
 import PropertyMap from "../components/PropertyMap"; // MAP
 
 // WEEK 8: the page for one house
-// Gets the house's info and open houses from the backend and shows them.
-// If the ID is fake, it shows an error instead of crashing.
+// Gets house's info and open houses from the backend and shows them
+// If ID is fake = shows an error instead of crashing
 
 
-// returns true if a value is actually there (not null, undefined, or empty)
+// returns true if a value is actually there 
 function hasValue(value) {
   return value !== null && value !== undefined && value !== "";
 }
 
-// Makes the price look nice with a $ and commas
+// Makes price look neat with $ and commas
 function formatPrice(price) {
   const num = Number(price);
   if (!hasValue(price) || isNaN(num) || num <= 0) {
@@ -23,12 +23,12 @@ function formatPrice(price) {
   return "$" + num.toLocaleString("en-US");
 }
 
-// Turns a date like 2026-11-15 into "Sunday, November 15, 2026"
+// Turns the date 
 function formatDate(value) {
   if (!hasValue(value)) {
     return "Date not listed";
   }
-  // only keep the year-month-day part
+  // only keep year-month-day part
   const parts = String(value).slice(0, 10).split("-");
   const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   if (isNaN(date)) {
@@ -42,7 +42,7 @@ function formatDate(value) {
   });
 }
 
-// Turns a time like 13:00:00 into "1:00 PM"
+// Turns a time (13:00:00 into 1:00 PM)
 function formatTime(value) {
   if (!hasValue(value)) {
     return "";
@@ -68,7 +68,7 @@ function formatTime(value) {
   return hour12 + ":" + minute + " " + amPm;
 }
 
-// DEBUG CHALLENGE: the remarks are hidden inside all_data,
+// Debug: he remarks are hidden inside all_data,
 // which is a big chunk of JSON text. This unpacks it and grabs the remarks.
 function getRemarks(openHouse) {
   let allData = openHouse.all_data;
