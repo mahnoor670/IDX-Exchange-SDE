@@ -10,23 +10,27 @@ app.use(cors());
 app.use(express.json());
 
 
-// WEEK 4: log every request with method, URL, status code, and how long it took
+// WEEK 4 + 9: logs every request with the time, method, URL, status code,
+// and how many milliseconds it took to answer
 app.use((req, res, next) => {
-    const st = Date.now();
-  
-    res.on("finish", () => {
-      const dur = Date.now() - st;
-      console.log(
-        new Date().toISOString() + " " +
-        req.method + " " +
-        req.originalUrl + " " +
-        res.statusCode + " " +
-        dur + "ms"
-      );
-    });
-  
-    next();
+  // remembers the exact time the request came in
+  const startTime = Date.now();
+
+  // "finish" runs right after the backend sends its answer back
+  res.on("finish", () => {
+    // how long it took = time now minus the time it started
+    const howLong = Date.now() - startTime;
+    console.log(
+      new Date().toISOString() + " " +
+      req.method + " " +
+      req.originalUrl + " " +
+      res.statusCode + " " +
+      howLong + "ms"
+    );
   });
+
+  next();
+});
 
 app.get("/api/health", async (req, res) => {
   try {
