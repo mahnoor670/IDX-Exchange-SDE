@@ -124,13 +124,11 @@ function PropertyCard({ property, isFavorite = false, onToggleFavorite }) {
 
 
 // WEEK 10: PropTypes
-// Lists what info this card expects and what kind each one is.
-// If a page sends the wrong kind (like text instead of a function),
-// React shows a warning in the console so the mistake is easy to find.
+// lists what info this card expects and what kind each one is,
 PropertyCard.propTypes = {
-  // the house itself, it has to be there
+
   property: PropTypes.shape({
-    // the ID can come back as a number or text
+  
     L_ListingID: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
     L_Address: PropTypes.string,
     L_City: PropTypes.string,
@@ -142,10 +140,10 @@ PropertyCard.propTypes = {
     L_Photos: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
   }).isRequired,
 
-  // true or false, if the house is saved (starts as false)
+ 
   isFavorite: PropTypes.bool,
 
-  // the function to call when the heart is clicked (optional)
+ 
   onToggleFavorite: PropTypes.func,
 };
 
