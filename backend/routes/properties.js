@@ -3,16 +3,20 @@ const pool = require("../db");
 
 const router = express.Router();
 
+// the only filters this route accepts
 const allowed = ["city", "zipcode", "minPrice", "maxPrice", "beds", "baths", "limit", "offset"];
 
+// WEEK 3: get a page of properties, with optional filters
 router.get("/", async (req, res) => {
   try {
+    // WHY: if someone sends the same filter twice (like 2 cities), the code below would crash
     for (const key of allowed) {
       if (req.query[key] !== undefined && typeof req.query[key] !== "string") {
         return res.status(400).json({ error: `${key} can only be provided once` });
       }
     }
 
+    // default to 20 houses per page, starting at the first house
     let limit;
     if (req.query.limit === undefined) {
       limit = 20;
@@ -27,6 +31,7 @@ router.get("/", async (req, res) => {
       offset = Number(req.query.offset);
     }
 
+    // WHY max 100: so nobody can ask for all 55,000 houses at once and slow everything down
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
       return res.status(400).json({ error: "limit must be a whole number between 1 and 100" });
     }
@@ -35,6 +40,11 @@ router.get("/", async (req, res) => {
       return res.status(400).json({ error: "offset must be a whole number 0 or greater" });
     }
 
+    // QUERY BUILDING: we add one filter at a time
+    // conditions = the SQL parts, like "L_Zip = ?"
+    // values = what goes in each ? spot
+    // WHY the ? marks: they keep the user's typing separate from the SQL,
+    // so nobody can type SQL code into the search box to mess with the database
     const conditions = [];
     const values = [];
 
@@ -43,10 +53,13 @@ router.get("/", async (req, res) => {
       if (city.length === 0 || city.length > 100) {
         return res.status(400).json({ error: "city must be between 1 and 100 characters" });
       }
+      // WHY LOWER and TRIM: the data has "irvine", "Irvine", and "IRVINE " all mixed up,
+      // so this makes them all match
       conditions.push("LOWER(TRIM(L_City)) = LOWER(TRIM(?))");
       values.push(city);
     }
 
+    // WHY minPrice is out here: the maxPrice part needs it to check min isn't bigger than max
     let minPrice;
     if (req.query.minPrice) {
       minPrice = Number(req.query.minPrice);
@@ -78,6 +91,7 @@ router.get("/", async (req, res) => {
       values.push(zipcode);
     }
 
+    // WHY >= : if you pick 3 beds, you'd also want to see 4 and 5 bed houses
     if (req.query.beds) {
       const beds = Number(req.query.beds);
       if (!Number.isInteger(beds) || beds < 0) {
@@ -96,6 +110,8 @@ router.get("/", async (req, res) => {
       values.push(baths);
     }
 
+    // put all the filters together with AND, so a house has to match all of them
+    // WHY the if: if there are no filters, we don't need a WHERE at all
     let where;
     if (conditions.length > 0) {
       where = "WHERE " + conditions.join(" AND ");
@@ -103,12 +119,16 @@ router.get("/", async (req, res) => {
       where = "";
     }
 
+    // WHY 2 queries: the first counts all the matches (for "Showing 1-20 of 487"),
+    // the second only gets the houses for this page
     const [countRows] = await pool.query(
       `SELECT COUNT(*) AS total FROM rets_property ${where}`,
       values
     );
     const total = countRows[0].total;
 
+    // WHY ORDER BY: so the houses always come back in the same order,
+    // and the same house doesn't show up on 2 different pages
     const [rows] = await pool.query(
       `SELECT * FROM rets_property ${where} ORDER BY L_ListingID LIMIT ? OFFSET ?`,
       [...values, limit, offset]
@@ -122,80 +142,76 @@ router.get("/", async (req, res) => {
 });
 
 
-//Week 4: get all open houses for one property
+// WEEK 4: get all open houses for one property
+// WHY this is above /:id: Express checks routes in order,
+// so /:id could grab this link by mistake if it came first
 router.get("/:id/openhouses", async (req, res) => {
-    try {
-    // Grab the house ID from the URL
-      const id = req.params.id;
+  try {
+    // grab the house ID from the URL
+    const id = req.params.id;
 
-
-      //// Validate ID, if it has weird symbols or is too long, send a 400 and stop
-      if (!/^[A-Za-z0-9-]{1,50}$/.test(id)) {
-        return res.status(400).json({ error: "Listing ID must be 1-50 letters, numbers, or dashes" });
-      }
-
-       // Check if the property exists
-      const [matches] = await pool.query(
-        "SELECT L_ListingID FROM rets_property WHERE L_ListingID = ?",
-        [id]
-      );
-  
-      // Send a 404 if the property doesn't exist
-      if (matches.length === 0) {
-        return res.status(404).json({ error: 'No property found with given ID' });
-      }
-
-      // Get this property's open houses sorted by date and start time
-      const [openHouses] = await pool.query(
-        "SELECT * FROM rets_openhouse WHERE L_ListingID = ? ORDER BY OpenHouseDate, OH_StartTime",
-        [id]
-      );
-
-      // Send back the list, empty list = no open houses
-      res.json(openHouses);
-    } catch (err) {
-
-    // Print the error in the terminal and tell the user something broke
-      console.log("GET /api/properties/:id/openhouses failed:", err);
-      res.status(500).json({ error: "Failed to fetch open houses" });
+    // WHY: stops weird or super long IDs before they reach the database
+    if (!/^[A-Za-z0-9-]{1,50}$/.test(id)) {
+      return res.status(400).json({ error: "Listing ID must be 1-50 letters, numbers, or dashes" });
     }
-  });
 
+    // WHY check the house first: so we can tell "this house doesn't exist" (404)
+    // apart from "this house just has no open houses" (empty list)
+    const [matches] = await pool.query(
+      "SELECT L_ListingID FROM rets_property WHERE L_ListingID = ?",
+      [id]
+    );
 
+    if (matches.length === 0) {
+      return res.status(404).json({ error: "No property found with given ID" });
+    }
+
+    // get this house's open houses, sorted by date and start time
+    const [openHouses] = await pool.query(
+      "SELECT * FROM rets_openhouse WHERE L_ListingID = ? ORDER BY OpenHouseDate, OH_StartTime",
+      [id]
+    );
+
+    // send back the list, an empty list just means no open houses
+    res.json(openHouses);
+  } catch (err) {
+    // print the error in the terminal and tell the user something broke
+    console.error("GET /api/properties/:id/openhouses failed:", err);
+    res.status(500).json({ error: "Failed to fetch open houses" });
+  }
+});
 
 
 // WEEK 4: get one property by ID
 router.get("/:id", async (req, res) => {
-    try {
-        // Grab the property ID from the URL
-        const id = req.params.id;
+  try {
+    // grab the house ID from the URL
+    const id = req.params.id;
 
-        // Send a 400 if the ID has weird symbols or is too long
-        if (!/^[A-Za-z0-9-]{1,50}$/.test(id)) {
-            return res.status(400).json({ error: "Listing ID must be 1-50 letters, numbers, or dashes" });
-          }
-
-        // Get all info about the property with this ID
-        const [matches] = await pool.query(
-            "SELECT * FROM rets_property WHERE L_ListingID = ?",
-            [id]
-        );
-
-        // Send a 404 if the property doesn't exist
-        if (matches.length === 0) {
-            return res.status(404).json({ error: `No property found with ID given` });
-
-        }
-        // Send back the property
-        res.json(matches[0]);
-  
-    } catch (err) {
-        
-        // Print the error in the terminal and tell the user something broke
-        console.log("GET /api/properties/:id failed:", err);
-        res.status(500).json({ error: "Failed to fetch property" });
+    // WHY: stops weird or super long IDs before they reach the database
+    if (!/^[A-Za-z0-9-]{1,50}$/.test(id)) {
+      return res.status(400).json({ error: "Listing ID must be 1-50 letters, numbers, or dashes" });
     }
-  });
+
+    // get all the info about this house
+    const [matches] = await pool.query(
+      "SELECT * FROM rets_property WHERE L_ListingID = ?",
+      [id]
+    );
+
+    // send a 404 if the house doesn't exist
+    if (matches.length === 0) {
+      return res.status(404).json({ error: "No property found with ID given" });
+    }
+
+    // send back the house
+    res.json(matches[0]);
+  } catch (err) {
+    // print the error in the terminal and tell the user something broke
+    console.error("GET /api/properties/:id failed:", err);
+    res.status(500).json({ error: "Failed to fetch property" });
+  }
+});
 
 
 module.exports = router;
