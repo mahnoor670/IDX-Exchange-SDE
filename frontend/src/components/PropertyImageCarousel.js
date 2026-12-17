@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { getAllPhotos } from "./PropertyImageGallery";
 
-// WEEK 8: the photo part of each house card
-// Shows one photo at a time with arrows to flip through them
+// WEEK 8: Shows one photo at a time with arrows to flip through them
 // and a counter like "3 / 12" in the corner.
 
 
-// FUNCTION: PropertyImageCarousel
+// Function PropertyImageCarousel
 // The card gives it the house's photos and address
 function PropertyImageCarousel({ photos, address }) {
   // turns the L_Photos text into a real list of links (same as the gallery)
